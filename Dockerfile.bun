@@ -42,5 +42,9 @@ EXPOSE 3000
 # Set environment variables
 ENV NODE_ENV=production
 
+# Healthcheck
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD bun run -e "fetch('http://localhost:3000/health').then(r => r.ok ? process.exit(0) : process.exit(1))" || exit 1
+
 # Run with Bun
 CMD ["bun", "run", "server/index.mjs"]
