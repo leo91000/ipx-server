@@ -66,6 +66,13 @@ export default defineHandler(async (event) => {
     event.res.headers.set("content-security-policy", "default-src 'none'");
     event.res.headers.set("x-ipx-cache", "HIT");
 
+    // Set cache headers for browser caching
+    const maxAge = Number(process.env.IPX_BROWSER_CACHE_MAX_AGE) || 31536000; // 1 year default
+    event.res.headers.set(
+      "cache-control",
+      `max-age=${maxAge}, public, immutable`,
+    );
+
     const etag = getEtag(cached);
     event.res.headers.set("etag", etag);
 
@@ -109,13 +116,12 @@ export default defineHandler(async (event) => {
   // Cache the processed image
   await setCachedImage(cacheKey, data as Buffer, format);
 
-  // Set cache headers
-  if (typeof sourceMeta.maxAge === "number") {
-    event.res.headers.set(
-      "cache-control",
-      `max-age=${sourceMeta.maxAge}, public, s-maxage=${sourceMeta.maxAge}`,
-    );
-  }
+  // Set cache headers for browser caching
+  const maxAge = Number(process.env.IPX_BROWSER_CACHE_MAX_AGE) || 31536000; // 1 year default
+  event.res.headers.set(
+    "cache-control",
+    `max-age=${maxAge}, public, immutable`,
+  );
 
   // Set ETag
   const etag = getEtag(data);
