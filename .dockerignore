@@ -1,0 +1,14 @@
+node_modules
+.output
+.nitro
+.cache
+.vscode
+.git
+.gitignore
+*.md
+.env
+.env.*
+!.env.example
+dist
+*.log
+.DS_Store
